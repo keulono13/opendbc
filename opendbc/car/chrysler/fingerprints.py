@@ -296,12 +296,14 @@ FW_VERSIONS = {
   },
   CAR.JEEP_CHEROKEE_5TH_GEN: {
     (Ecu.combinationMeter, 0x18da60f1, None): [
+      b'68241306AC',  # 2015 KL 2.0 MultiJet (UK)
       b'68241330AE',
       b'68274106AC',
       b'68492643AC',
     ],
     (Ecu.srs, 0x18dac0f1, None): [
       b'68239523AB',
+      b'68239527AB',  # 2015 KL 2.0 MultiJet (UK)
       b'68293704AA',
       b'68469498AA',
     ],
@@ -312,15 +314,18 @@ FW_VERSIONS = {
     ],
     (Ecu.eps, 0x18da30f1, None): [
       b'68185528AM',
+      b'68185529AF',  # 2015 KL 2.0 MultiJet (UK)
       b'68185530AH',
       b'68319152AJ',
     ],
     (Ecu.engine, 0x18da10f1, None): [
+      b'68259390AB ',  # 2015 KL 2.0 MultiJet (UK)
       b'68265669AJ ',
       b'68284279AH ',
       b'68493558AD ',
     ],
     (Ecu.transmission, 0x18da18f1, None): [
+      b'68223587AF',  # 2015 KL 2.0 MultiJet (UK)
       b'68282657AH',
       b'68288071AE',
       b'68492011AD',
