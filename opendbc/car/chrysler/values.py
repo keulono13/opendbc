@@ -113,8 +113,8 @@ class CarControllerParams:
       self.STEER_MAX = 261  # EPS allows more, up to 350?
     elif CP.carFingerprint in CUSW_CARS:
       self.STEER_STEP = 1  # 100 Hz
-      self.STEER_DELTA_UP = 4
-      self.STEER_DELTA_DOWN = 4
+      self.STEER_DELTA_UP = 3  # AB TEST: 4 -> 3 (A=cusw 4, B=this 3)
+      self.STEER_DELTA_DOWN = 3  # AB TEST: 4 -> 3
       self.STEER_MAX = 250  # TODO: Some CUSW will go to 261, some not quite, exact boundaries not yet determined
     else:
       self.STEER_DELTA_UP = 3
