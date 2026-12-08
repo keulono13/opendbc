@@ -128,6 +128,7 @@ class Harness:
     self.sim = sim
     self.CP = CarInterface.get_params(CAR.JEEP_CHEROKEE_5TH_GEN, gen_empty_fingerprint(), [], False, False, False)
     self.CI = CarInterface(self.CP)
+    self.brake1_addr = self.sim.packer.dbc.name_to_msg['BRAKE_1'].address
     self.safety = libsafety_py.libsafety
     self.safety.set_safety_hooks(structs.CarParams.SafetyModel.chryslerCusw, 0)
     self.safety.init_tests()
@@ -140,7 +141,11 @@ class Harness:
   def run(self, frames, target_kph, driver_max_kph=113.0, bars=0, enabled=True):
     for _ in range(frames):
       self.t += DT_NANOS
-      self.CS = self.CI.update([(self.t, self.sim.can_frames())])
+      frames = self.sim.can_frames()
+      self.CS = self.CI.update([(self.t, frames)])
+      for addr, dat, bus in frames:
+        if addr == self.brake1_addr:
+          self.safety.safety_rx_hook(libsafety_py.make_CANPacket(addr, 0, dat))
       CC = structs.CarControl()
       CC.enabled = enabled and self.CS.cruiseState.enabled
       CC.actuators.speed = target_kph * CV.KPH_TO_MS

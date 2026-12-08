@@ -61,7 +61,7 @@ static void chrysler_cusw_rx_hook(const CANPacket_t *msg) {
 
 static bool chrysler_cusw_tx_hook(const CANPacket_t *msg) {
   static const TorqueSteeringLimits CHRYSLER_CUSW_STEERING_LIMITS = {
-    .max_torque = 270,  // TODO: Testing higher CUSW max torque (was 260) to find hardware ceiling
+    .max_torque = 250,  // conservative shared-branch limit; per-trim EPS ceiling unvalidated
     .max_rt_delta = 150,
     .max_rate_up = 4,
     .max_rate_down = 4,
@@ -148,7 +148,11 @@ static bool chrysler_cusw_tx_hook(const CANPacket_t *msg) {
     const bool is_decel = (btn_bits == 0x0008U);
     const bool is_resume = (btn_bits == 0x0010U);
     const bool is_dist_inc = (btn_bits == 0x0100U);
-    const bool allowed = is_cancel || ((is_resume || is_accel || is_decel || is_dist_inc || is_dist_dec) && safety.controls_allowed);
+    // ACC_Accel/ACC_Decel nudge the stock ACC target speed; behavior when pressed during
+    // hold-at-stop is trim-dependent and undocumented, so require vehicle_moving (BRAKE_1).
+    // ACC_Resume stays ungated: auto-resume from stop is sent while stationary by design.
+    const bool moving_only = (is_accel || is_decel) && !safety.vehicle_moving;
+    const bool allowed = (is_cancel || ((is_resume || is_accel || is_decel || is_dist_inc || is_dist_dec) && safety.controls_allowed)) && !moving_only;
     if (!allowed) {
       tx = false;
     }

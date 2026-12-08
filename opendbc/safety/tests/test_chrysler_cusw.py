@@ -14,7 +14,7 @@ class TestChryslerCuswSafety(common.CarSafetyTest, common.MotorTorqueSteeringSaf
 
   MAX_RATE_UP = 4
   MAX_RATE_DOWN = 4
-  MAX_TORQUE_LOOKUP = [0], [270]
+  MAX_TORQUE_LOOKUP = [0], [250]
   MAX_RT_DELTA = 150
   MAX_TORQUE_ERROR = 80
 
@@ -61,6 +61,7 @@ class TestChryslerCuswSafety(common.CarSafetyTest, common.MotorTorqueSteeringSaf
 
       # resume, accel, decel, distance only while controls allowed
       self.assertEqual(controls_allowed, self._tx(self._button_msg(resume=True)))
+      self._rx(self._speed_msg(10.0))  # accel/decel require vehicle_moving (see test_accel_decel_blocked_at_standstill)
       self.assertEqual(controls_allowed, self._tx(self._button_msg(accel=True)))
       self.assertEqual(controls_allowed, self._tx(self._button_msg(decel=True)))
       self.assertEqual(controls_allowed, self._tx(self._button_msg(dist_inc=True)))
@@ -262,6 +263,22 @@ class TestChryslerCuswSafety(common.CarSafetyTest, common.MotorTorqueSteeringSaf
     # 76th frame exceeds cap: ramp state resets, rejecting non-zero ramp frames and allowing 0
     self.assertFalse(self._tx(self._torque_cmd_msg(46, steer_req=1)))
     self.assertTrue(self._tx(self._torque_cmd_msg(0, steer_req=0)))
+
+
+  def test_accel_decel_blocked_at_standstill(self):
+    """ACC_Accel/ACC_Decel must be blocked while stationary even with controls allowed;
+    ACC_Resume and cancel stay functional (auto-resume is sent from standstill by design)."""
+    for speed, moving in ((0.0, False), (10.0, True)):
+      self._rx(self._speed_msg(speed))
+      for controls_allowed in (False, True):
+        self.safety.set_controls_allowed(controls_allowed)
+        for accel, decel in ((True, False), (False, True)):
+          allowed = controls_allowed and moving
+          self.assertEqual(allowed, self._tx(self._button_msg(accel=accel, decel=decel)),
+                           f"speed={speed} ca={controls_allowed} accel={accel}")
+        self.assertEqual(controls_allowed, self._tx(self._button_msg(resume=True)))
+        self.assertTrue(self._tx(self._button_msg(cancel=True)))
+      self.safety.set_controls_allowed(False)
 
 
 if __name__ == "__main__":

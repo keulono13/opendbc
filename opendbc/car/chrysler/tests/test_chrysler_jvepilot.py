@@ -60,6 +60,9 @@ class TestJvePilotCarController:
     self.safety.set_safety_hooks(structs.CarParams.SafetyModel.chryslerCusw, 0)
     self.safety.init_tests()
     self.safety.set_controls_allowed(True)
+    # Safety hook requires vehicle_moving for ACC_Accel/Decel; put it in the moving state
+    addr, dat, bus = CANPacker("chrysler_cusw").make_can_msg("BRAKE_1", 0, {"VEHICLE_SPEED": 20.0})
+    self.safety.safety_rx_hook(libsafety_py.make_CANPacket(addr, 0, dat))
 
   def _step(self, CC, CS, n=1):
     """Run n frames; returns list of (frame_idx, data) for CRUISE_BUTTONS frames, each checked against Panda safety."""
